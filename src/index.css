@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+
+
+
+/* Progress bar */
+@keyframes loading {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-loading {
+  animation: loading 5s linear forwards;
+}
+
+/* Football kick animation */
+@keyframes footballKick {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(60vw) rotate(360deg);
+  }
+
+  100% {
+    transform: translateX(120vw) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.football-kick {
+  animation: footballKick 5s ease-in-out infinite;
+}
+
+
+
+
+@keyframes float-x {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-float-x {
+  animation: float-x 2.5s ease-in-out infinite;
+}

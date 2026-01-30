@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import BackButton from "../components/BackButton"; // Import BackButton
 
 /* 🔢 COUNTER COMPONENT */
 function Counter({ end, duration = 2000 }) {
@@ -27,6 +28,11 @@ function Counter({ end, duration = 2000 }) {
 function About() {
   return (
     <div className="pt-28 pb-24 bg-gray-50">
+
+      {/* BACK BUTTON */}
+      <div className="max-w-7xl mx-auto px-10 mb-6">
+        <BackButton text="Back" goTo="/" />
+      </div>
 
       {/* HERO STRIP */}
       <section className="relative mb-40">
@@ -63,7 +69,7 @@ function About() {
           Why Players Choose <span className="text-green-500">Us</span>
         </h2>
 
-        <div className="grid grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           {[
             {
               title: "Instant Booking",
@@ -105,7 +111,7 @@ function About() {
 
       {/* IMPACT NUMBERS */}
       <section className="max-w-7xl mx-auto px-10 mb-40">
-        <div className="grid grid-cols-4 gap-10 text-center">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 text-center">
 
           <div className="bg-white rounded-3xl p-12 shadow-md hover:shadow-xl transition">
             <h3 className="text-5xl font-extrabold text-green-500">

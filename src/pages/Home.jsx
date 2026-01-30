@@ -3,45 +3,35 @@ import React, { useEffect, useState } from "react";
 function Home() {
   const [turfs, setTurfs] = useState([]);
 
-  // Dummy data (API varum varai)
-  const dummyTurfs = [
-    {
-      _id: "1",
-      name: "Green Field Turf",
-      location: "Nagercoil",
-      image:
-        "https://images.unsplash.com/photo-1599058917212-d750089bc07e",
-    },
-    {
-      _id: "2",
-      name: "City Arena",
-      location: "Kanyakumari",
-      image:
-        "https://images.unsplash.com/photo-1521412644187-c49fa049e84d",
-    },
-    {
-      _id: "3",
-      name: "Prime Sports Turf",
-      location: "Marthandam",
-      image:
-        "https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf",
-    },
-  ];
-
   useEffect(() => {
-    // IPO dummy
-    setTurfs(dummyTurfs);
-
-    // LATER – API ready aana odane uncomment pannu
-    /*
-    fetch("http://localhost:5000/api/turfs")
-      .then(res => res.json())
-      .then(data => setTurfs(data));
-    */
+    fetch("https://turf-python-project.onrender.com/api/turfs/")
+      .then((res) => res.json())
+      .then((data) => {
+        const activeTurfs = data.filter(
+          (turf) => turf.status === "active"
+        );
+        setTurfs(activeTurfs);
+      })
+      .catch((err) => console.error("API Error:", err));
   }, []);
 
+  // FORMAT TIME SAFELY
+  const formatTime = (time) => {
+    if (!time) return "N/A";
+
+    const parts = time.split(":");
+    if (parts.length < 2) return "N/A";
+
+    const hour = Number(parts[0]);
+    const minute = parts[1];
+    const suffix = hour >= 12 ? "PM" : "AM";
+    const formattedHour = hour % 12 || 12;
+
+    return `${formattedHour}:${minute} ${suffix}`;
+  };
+
   return (
-    <div className="px-8 pt-28">
+    <div className="px-6 md:px-10 pt-28">
 
       {/* HERO SECTION */}
       <section
@@ -51,85 +41,112 @@ function Home() {
             "url('https://wallpaperaccess.com/full/3468697.jpg')",
         }}
       >
-        <div className="absolute inset-0 bg-black/50 flex flex-col justify-center px-14 text-white">
-          <h1 className="text-5xl font-bold mb-4">
+        <div className="absolute inset-0 bg-black/60 flex flex-col justify-center px-10 md:px-16 text-white">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Book Your Turf <br /> Play Your Game
           </h1>
-
-          <p className="max-w-xl mb-6 text-sm">
-            Find nearby premium turfs, check availability and book instantly.
-            Football, Cricket, Badminton & more.
+          <p className="max-w-xl mb-6 opacity-90">
+            Book premium turfs near you instantly.
           </p>
-
-          <button className="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-full w-fit font-semibold">
+          <button className="bg-green-500 hover:bg-green-600 px-7 py-3 rounded-full w-fit font-semibold text-black">
             Book Now
           </button>
         </div>
       </section>
 
-      {/* SPORTS CATEGORIES */}
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold mb-6">
-          Choose Your Sport
-        </h2>
-
-        <div className="grid grid-cols-4 gap-6">
-          {["Football", "Cricket", "Badminton", "Box Cricket"].map((sport) => (
-            <div
-              key={sport}
-              className="p-6 rounded-xl shadow hover:shadow-lg cursor-pointer text-center font-medium"
-            >
-              {sport}
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* POPULAR TURFS */}
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold mb-6">
+      <section className="mt-20">
+        <h2 className="text-2xl font-semibold mb-8">
           Popular Turfs Near You
         </h2>
 
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
           {turfs.map((turf) => (
             <div
-              key={turf._id}
-              className="rounded-xl shadow overflow-hidden hover:shadow-lg transition"
+              key={turf.id}
+              className="group relative h-[420px] rounded-3xl overflow-hidden shadow-xl"
             >
+
+              {/* IMAGE */}
               <img
-                src={turf.image}
-                alt={turf.name}
-                className="h-40 w-full object-cover"
+                src={turf.image || "https://via.placeholder.com/400"}
+                alt={turf.name || "Turf"}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
 
-              <div className="p-4">
-                <h3 className="font-semibold text-lg">
-                  {turf.name}
+              {/* OVERLAY */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+
+              {/* TOP BADGES */}
+              <div className="absolute top-4 left-4 flex gap-2">
+
+                <span className="bg-green-500 text-black text-xs px-3 py-1 rounded-full font-semibold">
+                  {(turf.sport_type || "SPORT").toUpperCase()}
+                </span>
+
+                <span className="bg-black/60 text-white text-xs px-3 py-1 rounded-full">
+                  ⭐ {turf.average_rating ?? "New"}
+                </span>
+
+              </div>
+
+              {/* CONTENT */}
+              <div className="absolute bottom-0 w-full p-6 text-white">
+
+                <h3 className="text-xl font-bold mb-1">
+                  {turf.name || "Unnamed Turf"}
                 </h3>
 
-                <p className="text-sm text-gray-500">
-                  {turf.location}
+                <p className="text-sm opacity-90 mb-2">
+                  📍 {turf.location || "Location not available"}
                 </p>
 
-                <button className="mt-4 w-full bg-black text-white py-2 rounded-lg hover:bg-gray-800">
-                  View Slots
-                </button>
+                <div className="grid grid-cols-2 gap-2 text-sm opacity-95">
+                  <p>
+                    ⏰ {formatTime(turf.open_time)} -{" "}
+                    {formatTime(turf.close_time)}
+                  </p>
+
+                  <p>
+                    📦 Boxes: {turf.total_boxes ?? 0}
+                  </p>
+                </div>
+
+                <div className="flex justify-between items-center mt-4">
+
+                  <span className="text-lg font-bold">
+                    ₹{turf.price_per_hour ?? "--"}/hr
+                  </span>
+
+                  <button className="bg-green-500 hover:bg-green-600 text-black font-semibold px-5 py-2 rounded-xl transition">
+                    View Slots
+                  </button>
+
+                </div>
+
               </div>
             </div>
           ))}
+
         </div>
+
+        {turfs.length === 0 && (
+          <p className="text-center text-gray-500 mt-12">
+            No turfs available right now
+          </p>
+        )}
       </section>
 
-      {/* CALL TO ACTION */}
-      <section className="mt-20 mb-20 bg-black text-white rounded-3xl p-12 text-center">
+      {/* CTA */}
+      <section className="mt-24 mb-24 bg-black text-white rounded-3xl p-12 text-center">
         <h2 className="text-3xl font-bold mb-4">
           Ready to Play?
         </h2>
-        <p className="mb-6">
-          Book your turf in seconds and enjoy the game.
+        <p className="mb-6 opacity-90">
+          Book your turf in seconds.
         </p>
-        <button className="bg-green-500 px-8 py-3 rounded-full font-semibold hover:bg-green-600">
+        <button className="bg-green-500 px-9 py-3 rounded-full font-semibold text-black hover:bg-green-600">
           Find Turf
         </button>
       </section>

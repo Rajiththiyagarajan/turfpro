@@ -5,12 +5,11 @@ function Scores() {
   const [scores, setScores] = useState({});
 
   useEffect(() => {
-    // 1. fetch list of matches
     const fetchMatches = async () => {
       try {
         const res = await fetch("https://cricscore-api.appspot.com/csa");
         const data = await res.json();
-        setMatches(data.slice(0, 5)); // limit to first 5 matches
+        setMatches(data.slice(0, 5));
       } catch (error) {
         console.error(error);
       }
@@ -18,13 +17,11 @@ function Scores() {
 
     fetchMatches();
 
-    // refresh matches every 30 seconds
     const interval = setInterval(fetchMatches, 30000);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
-    // 2. fetch score for each match
     const fetchScores = async () => {
       const newScores = {};
       for (const m of matches) {
