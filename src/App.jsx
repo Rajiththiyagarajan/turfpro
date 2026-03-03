@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Loader from "./components/Loader";
+import RequireAuth from "./components/RequireAuth";
 
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -29,21 +30,37 @@ function App() {
   return (
     <>
       <Navbar />
+      <LoginSignup />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/partnership-form" element={<PageUnderConstruction />} />
         <Route path="/shop" element={<Shopping />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/login" element={<LoginSignup />} />
+       
         {/* <Route path="/videos" element={<Sportsvideos />} /> */}
                 <Route path="/slot" element={<Slots />} />
+                
+<Route
+  path="/book"
+  element={
+   
+      <BookingSlot />
+
+  }
+/>
 
         
 
-                <Route path="/book" element={<BookingSlot/>} />
 
+<Route
+ path="/cart" 
+  element={
+    <RequireAuth>
+    <Cart />
+    </RequireAuth>
+  }
+/>
 
       </Routes>
       <Footer />

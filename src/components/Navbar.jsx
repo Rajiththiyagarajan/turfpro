@@ -1,15 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import { useSelector, useDispatch } from "react-redux";
+import { logout, openAuthModal } from "../features/auth/authSlice";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const user = JSON.parse(localStorage.getItem("user"));
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const userMenuRef = useRef(null);
+
+useEffect(() => {
+  const handleClickOutside = (e) => {
+    if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+      setUserMenuOpen(false);
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+  return () => document.removeEventListener("mousedown", handleClickOutside);
+}, []);
+
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/login");
+    dispatch(logout());
+    setUserMenuOpen(false);
+    navigate("/");
   };
 
   return (
@@ -30,7 +49,7 @@ function Navbar() {
           {/* Right Section */}
           <div className="flex items-center space-x-3">
 
-            {/* Book Button (DESKTOP ONLY) */}
+            {/* Book Button */}
             <Link
               to="/book"
               className="hidden sm:inline-block bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-700 shadow-lg transition transform hover:scale-105"
@@ -38,39 +57,55 @@ function Navbar() {
               Book Your Spot
             </Link>
 
-            {/* User / Login */}
+            {/* USER MENU (DESKTOP) */}
             {user ? (
-              <div className="hidden sm:flex items-center gap-2">
-                <AccountCircleIcon className="text-gray-800 w-6 h-6" />
-                <span className="text-gray-800 font-medium">
-                  {user.email.split("@")[0]}
-                </span>
+<div ref={userMenuRef} className="relative hidden sm:block">
                 <button
-                  onClick={handleLogout}
-                  className="bg-red-500 px-2 py-1 rounded hover:bg-red-600 text-white"
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-lg hover:bg-gray-200 transition"
                 >
-                  Logout
+                  <AccountCircleIcon className="text-gray-700" />
+                  <span className="font-medium text-gray-800">
+                    {user.first_name || user.email.split("@")[0]}
+                  </span>
                 </button>
+
+                {/* Dropdown */}
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg border overflow-hidden z-50">
+                    <button
+                      onClick={() => {
+                        navigate("/profile");
+                        setUserMenuOpen(false);
+                      }}
+                      className="w-full text-left px-4 py-2 hover:bg-gray-100 text-gray-700"
+                    >
+                      Profile
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 hover:bg-red-100 text-red-600"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="hidden sm:inline-block bg-black text-white px-4 py-2 rounded-lg  hover:bg-gray-800 shadow-lg transition transform hover:scale-105"
+              <button
+                onClick={() => dispatch(openAuthModal())}
+                className="hidden sm:inline-block bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 shadow-lg transition"
               >
                 Login / Signup
-              </Link>
+              </button>
             )}
 
             {/* Hamburger */}
             <button
               onClick={() => setIsOpen(true)}
-              className="text-gray-800 focus:outline-none p-1 rounded-md hover:bg-gray-200 transition"
+              className="text-gray-800 p-1 rounded-md hover:bg-gray-200 transition"
             >
-              <svg
-                className="w-6 h-6"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                 <rect x="7" y="4" width="18" height="2.5" rx="1.25" />
                 <rect x="4" y="10.5" width="20" height="3" rx="1.5" />
                 <rect x="9" y="17.5" width="12" height="2.5" rx="1.25" />
@@ -94,48 +129,52 @@ function Navbar() {
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
         w-4/5 sm:w-[35%]`}
       >
-        {/* Close */}
         <button
           onClick={() => setIsOpen(false)}
-          className="absolute top-5 right-5 text-gray-800 p-2 rounded-full hover:bg-gray-200 transition"
+          className="absolute top-5 right-5 text-gray-800 p-2 rounded-full hover:bg-gray-200"
         >
-          <svg
-            className="w-8 h-8"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          ✕
         </button>
 
-        <div className="flex flex-col items-center justify-center h-full space-y-7 mt-10">
+        <div className="flex flex-col items-center justify-center h-full space-y-6">
 
-          {/* Mobile Book Button */}
-          <Link
-            to="/book"
-            onClick={() => setIsOpen(false)}
-            className="bg-gray-800 text-white px-6 py-3 rounded-lg text-lg font-medium hover:bg-gray-700 transition"
-          >
+          <Link to="/book" onClick={() => setIsOpen(false)} className="bg-gray-800 text-white px-6 py-3 rounded-lg text-lg">
             Book Your Spot
           </Link>
 
-          <Link to="/" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">Home</Link>
-          <Link to="/about" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">About</Link>
-          <Link to="/videos" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">Videos</Link>
-          <Link to="/partnership-form" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">Partner With Us</Link>
-          <Link to="/contact" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">Contact</Link>
-          <Link to="/shop" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">Shop</Link>
+          <Link to="/" onClick={() => setIsOpen(false)}>Home</Link>
+          <Link to="/about" onClick={() => setIsOpen(false)}>About</Link>
+          <Link to="/contact" onClick={() => setIsOpen(false)}>Contact</Link>
+          <Link to="/shop" onClick={() => setIsOpen(false)}>Shop</Link>
 
-          {!user && (
-            <Link to="/login" onClick={() => setIsOpen(false)} className="text-xl text-gray-800 hover:text-gray-600 font-medium">
+          {user ? (
+            <>
+              <button
+                onClick={() => {
+                  navigate("/profile");
+                  setIsOpen(false);
+                }}
+                className="text-gray-800 font-medium"
+              >
+                Profile
+              </button>
+              <button
+                onClick={handleLogout}
+                className="text-red-600 font-medium"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => {
+                dispatch(openAuthModal());
+                setIsOpen(false);
+              }}
+              className="bg-black text-white px-4 py-2 rounded-lg"
+            >
               Login / Signup
-            </Link>
+            </button>
           )}
         </div>
       </div>
