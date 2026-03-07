@@ -2,10 +2,9 @@ import React from "react";
 
 function Contact() {
   return (
-    <div className="min-h-screen bg-gray-50 pt-[50px]" >
-      
+    <div className="min-h-screen bg-gray-50 pt-12.5">
       {/* ===== Header ===== */}
-<div className="text-center mb-12 mt-[50px] px-4">
+      <div className="text-center mb-12 mt-12.5 px-4">
         <h1 className="text-4xl md:text-5xl font-bold text-gray-800">
           Contact Us
         </h1>
@@ -17,10 +16,8 @@ function Contact() {
 
       {/* ===== Main Section ===== */}
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 px-4 pb-16">
-        
         {/* ===== Contact Info ===== */}
         <div className="space-y-6">
-          
           <div className="bg-white rounded-2xl shadow-md p-6 flex gap-4">
             <div className="w-12 h-12 flex items-center justify-center bg-green-100 text-green-600 rounded-xl text-xl">
               📍
@@ -29,9 +26,7 @@ function Contact() {
               <h3 className="text-lg font-semibold text-gray-800">
                 Our Location
               </h3>
-              <p className="text-gray-600">
-                Nagercoil, Tamil Nadu, India
-              </p>
+              <p className="text-gray-600">Nagercoil, Tamil Nadu, India</p>
             </div>
           </div>
 
@@ -43,9 +38,7 @@ function Contact() {
               <h3 className="text-lg font-semibold text-gray-800">
                 Phone Number
               </h3>
-              <p className="text-gray-600">
-                +91 98765 43210
-              </p>
+              <p className="text-gray-600">+91-8754143186</p>
             </div>
           </div>
 
@@ -57,9 +50,7 @@ function Contact() {
               <h3 className="text-lg font-semibold text-gray-800">
                 Email Address
               </h3>
-              <p className="text-gray-600">
-                support@turfbooking.com
-              </p>
+              <p className="text-gray-600">support@turfbooking.com</p>
             </div>
           </div>
         </div>
@@ -106,7 +97,6 @@ function Contact() {
             </button>
           </form>
         </div>
-
       </div>
     </div>
   );
