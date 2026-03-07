@@ -14,11 +14,22 @@ export const authApi = createApi({
       }),
     }),
 
+    adminEmailLogin: builder.mutation({
+      query: (data) => ({
+        url: "/admin-email-login/",
+        method: "POST",
+        body: data,
+      }),
+    }),
+
     register: builder.mutation({
       query: (data) => ({
         url: "/auth/register/",
         method: "POST",
-        body: data,
+        body: {
+          ...data,
+          role: "owner",
+        },
       }),
     }),
 
@@ -36,4 +47,5 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useVerifyOtpMutation,
+  useAdminEmailLoginMutation,
 } = authApi;
